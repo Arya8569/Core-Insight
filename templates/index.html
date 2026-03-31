@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Core Insight | ML Analytics Engine</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+</head>
+<body>
+    <div class="background-lights">
+        <div class="light-orb orb-1"></div>
+        <div class="light-orb orb-2"></div>
+        <div class="light-orb orb-3"></div>
+    </div>
+
+    <main class="container">
+        <header>
+            <div class="logo">
+                <span class="logo-icon">🔍</span>
+                <h1>Core Insight</h1>
+            </div>
+            <p class="subtitle">Intelligent Data Analysis & Machine Learning Platform</p>
+        </header>
+
+        <!-- Upload Section -->
+        <section id="upload-section" class="glass-panel">
+            <div class="upload-container" id="drop-zone">
+                <div class="upload-icon">
+                    <svg viewBox="0 0 24 24" width="48" height="48" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" class="css-i6dzq1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                </div>
+                <h3>Deploy Dataset</h3>
+                <p>Drag and drop your CSV or Excel file here</p>
+                <span class="divider">or</span>
+                <label for="file-upload" class="btn primary-btn">Browse Files</label>
+                <input type="file" id="file-upload" accept=".csv, .xlsx" hidden>
+            </div>
+            <div id="upload-status" class="status-msg hidden">
+                <div class="spinner"></div>
+                <span>Processing data payload...</span>
+            </div>
+        </section>
+
+        <!-- Data Overview Section -->
+        <section id="data-overview-section" class="glass-panel hidden">
+            <div class="section-header">
+                <h2>Data Constellation</h2>
+                <div class="badges">
+                    <span class="badge" id="shape-badge">Shape: -</span>
+                </div>
+            </div>
+            <div class="table-container">
+                <table id="data-table">
+                    <thead><tr id="table-head"></tr></thead>
+                    <tbody id="table-body"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Configuration Section -->
+        <section id="config-section" class="glass-panel hidden">
+            <h2>Algorithm Matrix</h2>
+            
+            <div class="tabs">
+                <button class="tab-btn active" data-target="supervised">Supervised Learning</button>
+                <button class="tab-btn" data-target="unsupervised">Unsupervised Learning</button>
+            </div>
+
+            <div class="tab-content active" id="supervised">
+                <div class="form-group row">
+                    <div class="input-field">
+                        <label>Target Variable</label>
+                        <div class="select-wrapper">
+                            <select id="target-col">
+                                <option value="" disabled selected>Select target column</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="input-field">
+                        <label>Algorithm</label>
+                        <div class="select-wrapper">
+                            <select id="sup-algo">
+                                <option value="Logistic Regression">Logistic Regression (Linear)</option>
+                                <option value="Random Forest">Random Forest (Ensemble)</option>
+                                <option value="SVM">Support Vector Machine</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn accent-btn" id="run-sup-btn">Execute Supervised Model</button>
+            </div>
+
+            <div class="tab-content" id="unsupervised">
+                <div class="form-group row">
+                    <div class="input-field">
+                        <label>Clusters (K)</label>
+                        <input type="number" id="n-clusters" value="3" min="2" max="10" class="num-input">
+                    </div>
+                    <div class="input-field">
+                        <label>Algorithm</label>
+                        <div class="select-wrapper">
+                            <select id="unsup-algo">
+                                <option value="K-Means">K-Means Clustering</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn accent-btn" id="run-unsup-btn">Execute Unsupervised Model</button>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section id="results-section" class="hidden">
+            <div class="results-header">
+                <h2>Execution Results <span id="algo-name-display" class="highlight"></span></h2>
+            </div>
+            
+            <!-- Supervised Results -->
+            <div id="sup-results" class="results-grid hidden">
+                <div class="metrics-cards glass-panel" id="classification-metrics">
+                    <h3>Performance Metrics (Classification)</h3>
+                    <div class="metric">
+                        <span class="metric-label">Accuracy</span>
+                        <span class="metric-val" id="res-acc">-</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">F1-Score</span>
+                        <span class="metric-val" id="res-f1">-</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Precision</span>
+                        <span class="metric-val" id="res-prec">-</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Recall</span>
+                        <span class="metric-val" id="res-rec">-</span>
+                    </div>
+                </div>
+
+                <div class="metrics-cards glass-panel hidden" id="regression-metrics">
+                    <h3>Performance Metrics (Regression)</h3>
+                    <div class="metric">
+                        <span class="metric-label">R-Squared (R²)</span>
+                        <span class="metric-val" id="res-r2">-</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Mean Sq. Error (MSE)</span>
+                        <span class="metric-val" id="res-mse">-</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Root MSE (RMSE)</span>
+                        <span class="metric-val" id="res-rmse">-</span>
+                    </div>
+                </div>
+
+                <div class="chart-panel glass-panel">
+                    <h3 id="plot-title">Visualization</h3>
+                    <div class="img-container">
+                        <img id="sup-plot" src="" alt="Results plot" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Unsupervised Results -->
+            <div id="unsup-results" class="results-grid hidden">
+                <div class="metrics-cards glass-panel flex-center">
+                    <h3>Cluster Evaluation</h3>
+                    <div class="metric highlight-metric">
+                        <span class="metric-label">Silhouette Score</span>
+                        <span class="metric-val" id="res-sil">-</span>
+                        <small>Value closer to 1 indicates well-separated clusters.</small>
+                    </div>
+                </div>
+                <div class="chart-panel glass-panel">
+                    <h3>PCA Cluster Visualization</h3>
+                    <div class="img-container">
+                        <img id="unsup-plot" src="" alt="Cluster plot" />
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
